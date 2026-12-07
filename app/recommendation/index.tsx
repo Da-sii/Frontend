@@ -118,6 +118,7 @@ export default function RecommendationAnalysisPage() {
         <View className='mt-[20px] w-full flex-row gap-x-[10px]'>
           <TouchableOpacity
             activeOpacity={0.8}
+            onPress={() => router.back()}
             className='py-[12px] flex-1 items-center justify-center rounded-[17px] border border-green-500 bg-white'
           >
             <Text className='text-lg text-green-500 font-n-eb'>
