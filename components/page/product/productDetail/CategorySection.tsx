@@ -29,11 +29,6 @@ export default function CategorySection({ smallCategories }: Props) {
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          gap: 20,
           paddingHorizontal: 20,
           paddingVertical: 15,
           borderRadius: 12,
@@ -41,22 +36,34 @@ export default function CategorySection({ smallCategories }: Props) {
           borderColor: '#82E3AF33',
         }}
       >
-        {visibleCategories.map(({ category, iconUrl }, index) => (
-          <View
-            key={`${category}-${index}`}
-            className='flex-row items-center gap-1'
-          >
-            {iconUrl !== '' && (
-              <Image
-                source={{ uri: iconUrl }}
-                style={{ width: 26, height: 26 }}
-                resizeMode='contain'
-                accessible={false}
-              />
-            )}
-            <Text className='text-c2 font-n-bd text-gray-900'>{category}</Text>
-          </View>
-        ))}
+        {/* 줄바꿈(flexWrap) 배치를 LinearGradient에 직접 주면 아이콘 줄이 약 2pt 아래로 내려가서, 안쪽 View로 분리해 박스 안 위아래 여백을 맞춥니다. */}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 20,
+          }}
+        >
+          {visibleCategories.map(({ category, iconUrl }, index) => (
+            <View
+              key={`${category}-${index}`}
+              className='flex-row items-center gap-1'
+            >
+              {iconUrl !== '' && (
+                <Image
+                  source={{ uri: iconUrl }}
+                  style={{ width: 26, height: 26 }}
+                  resizeMode='contain'
+                  accessible={false}
+                />
+              )}
+              <Text className='text-c2 font-n-bd text-gray-900'>
+                {category}
+              </Text>
+            </View>
+          ))}
+        </View>
       </LinearGradient>
     </View>
   );
