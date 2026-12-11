@@ -43,7 +43,8 @@ export default function RecommendationResultCard({
         {item.intro}
       </Text>
 
-      <View className='mt-[12px] flex-row rounded-[10px] bg-green-50 px-[12px] py-[8px]'>
+      {/* leading-[16px]로 늘어난 줄 높이가 글자 위쪽에 붙어 위 여백이 더 커 보여서, 위 패딩을 2px 줄여 위아래를 맞춥니다. */}
+      <View className='mt-[12px] flex-row rounded-[10px] bg-green-50 px-[12px] pb-[8px] pt-[6px]'>
         <Text className='flex-1 font-n-rg text-c3 leading-[16px] text-gray-400'>
           💡 {item.reason}
         </Text>

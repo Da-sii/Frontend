@@ -115,11 +115,11 @@ export default function RecommendationAnalysisPage() {
         </View>
 
         {/* TODO: 약관 동의 흐름에서 재사용할 수 있도록 ConsentActionButtons 컴포넌트로 분리 */}
-        <View className='mt-[20px] w-full flex-row gap-x-[10px]'>
+        <View className='mt-[20px] w-full flex-row items-center'>
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => router.back()}
-            className='py-[12px] flex-1 items-center justify-center rounded-[17px] border border-green-500 bg-white'
+            className='mr-[10px] h-[50px] flex-1 items-center justify-center rounded-[17px] border border-green-500 bg-white'
           >
             <Text className='text-lg text-green-500 font-n-eb'>
               다음에 하기
@@ -128,7 +128,7 @@ export default function RecommendationAnalysisPage() {
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={handleStartRecommendation}
-            className='h-[66px] flex-[1.86] items-center justify-center rounded-[17px] bg-green-500'
+            className='h-[50px] flex-[1.86] items-center justify-center rounded-[17px] bg-green-500'
           >
             <Text className='text-lg text-white font-n-eb'>
               동의 후 시작하기

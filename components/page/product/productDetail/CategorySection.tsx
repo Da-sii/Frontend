@@ -22,7 +22,8 @@ export default function CategorySection({ smallCategories }: Props) {
   if (visibleCategories.length === 0) return null;
 
   return (
-    <View className='px-5 py-[15px]'>
+    // 아래 섹션(기능성 원료)이 자체 위 패딩 20px을 갖고 있어, 아래 여백은 0으로 두고 위 여백을 20px로 맞춰 위아래 간격을 같게 합니다.
+    <View className='px-5 pt-5'>
       <LinearGradient
         colors={['#FDFFFB', '#F5FDFE']}
         start={{ x: 0, y: 0 }}
