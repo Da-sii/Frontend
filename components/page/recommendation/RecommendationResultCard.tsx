@@ -36,7 +36,7 @@ export default function RecommendationResultCard({
         <Text className='text-sm text-white font-n-eb'>{rank}</Text>
       </View>
 
-      <Text className='ml-[14px] font-n-eb text-lg leading-[24px] text-gray-900'>
+      <Text className='ml-[14px] font-n-eb text-b-lg text-gray-900'>
         {item.ingredient_name}
       </Text>
       <Text className='ml-[14px] mt-[8px] font-n-bd text-c2 leading-[19px] text-gray-600'>

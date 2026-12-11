@@ -116,7 +116,7 @@ export default function RecommendationResultPage() {
         {/* TODO: 결과 요약 문구를 RecommendationResultHeader 컴포넌트로 분리 가능 */}
         <View className='flex-row items-center gap-[5px]'>
           <Ionicons name='checkmark' size={22} color={colors.green[500]} />
-          <Text className='text-lg text-gray-900 font-n-eb'>TOP 3 추천</Text>
+          <Text className='text-h-sm text-gray-900 font-n-eb'>TOP 3 추천</Text>
         </View>
         <Text className='mt-[5px] font-n-bd text-sm text-gray-600'>
           답변을 분석한 맞춤 성분 및 제품이에요.
