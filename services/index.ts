@@ -44,6 +44,23 @@ async function refreshViaCookie() {
   return newAT;
 }
 
+// 동시에 여러 곳(인터셉터, 웹뷰 브리지)이 갱신을 요청해도 한 번만 보낸다.
+// 서버가 refresh 토큰을 회전·블랙리스트하므로 두 번 보내면 두 번째가 실패해 로그아웃된다.
+let refreshInFlight: Promise<string> | null = null;
+
+/**
+ * 쿠키의 refresh 토큰으로 access 토큰을 새로 받는다. 실패하면 throw 한다.
+ * 화면 이동·토큰 삭제 같은 부수효과는 없다(인터셉터가 따로 처리).
+ */
+export function refreshAccessToken(): Promise<string> {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshViaCookie().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
 // ✅ refresh 제외 엔드포인트
 function shouldSkipRefresh(url?: string) {
   if (!url) return false;
@@ -105,7 +122,7 @@ axiosInstance.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const newAT = await refreshViaCookie();
+        const newAT = await refreshAccessToken();
         flushQueue(newAT);
         original.headers.Authorization = `Bearer ${newAT}`;
         return axiosInstance(original);

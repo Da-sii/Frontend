@@ -6,9 +6,34 @@ import { KEYS } from '../constants/storage';
 let memAT: string | null = null;
 let memRT: string | null = null;
 
+// ---- 로그인 사용자 변경 알림
+// 웹뷰처럼 로그인 상태를 따로 들고 있는 화면이 로그인/로그아웃/계정 전환 때 새로 고치도록 알린다.
+// 토큰 갱신(같은 사용자)에는 알리지 않는다.
+type AuthUserListener = (userId: string | null) => void;
+const authUserListeners = new Set<AuthUserListener>();
+// undefined: 아직 모름(앱 시작 직후). 첫 확인 때는 알리지 않는다.
+let knownUserId: string | null | undefined;
+
+function updateKnownUser(token: string | null) {
+  const userId = token ? getUserIdFromAccessToken(token) : null;
+  const previous = knownUserId;
+  knownUserId = userId;
+  if (previous === undefined || previous === userId) return;
+  authUserListeners.forEach((listener) => listener(userId));
+}
+
+/** 로그인 사용자가 바뀔 때(로그인, 로그아웃, 계정 전환) 호출된다. 해제 함수를 돌려준다. */
+export function onAuthUserChange(listener: AuthUserListener) {
+  authUserListeners.add(listener);
+  return () => {
+    authUserListeners.delete(listener);
+  };
+}
+
 export async function getAccessToken() {
   if (memAT !== null) return memAT;
   memAT = await SecureStore.getItemAsync(KEYS.ACCESS_TOKEN);
+  if (knownUserId === undefined) updateKnownUser(memAT);
   return memAT;
 }
 
@@ -34,6 +59,7 @@ export function getUserIdFromAccessToken(token: string): string | null {
 
 export async function setAccessToken(token: string) {
   memAT = token;
+  updateKnownUser(token);
   return SecureStore.setItemAsync(KEYS.ACCESS_TOKEN, token);
 }
 
@@ -45,6 +71,7 @@ export async function getRefreshToken() {
 
 export async function setTokens(at: string) {
   memAT = at;
+  updateKnownUser(at);
   await SecureStore.setItemAsync(KEYS.ACCESS_TOKEN, at);
   // if (rt) {
   //   memRT = rt;
@@ -59,4 +86,6 @@ export async function clearTokens() {
     SecureStore.deleteItemAsync(KEYS.ACCESS_TOKEN),
     SecureStore.deleteItemAsync(KEYS.REFRESH_TOKEN),
   ]);
+  // 저장소에서 지운 뒤 알린다. 먼저 알리면 새로 고친 웹뷰가 아직 남은 옛 토큰을 다시 읽을 수 있다.
+  updateKnownUser(null);
 }
