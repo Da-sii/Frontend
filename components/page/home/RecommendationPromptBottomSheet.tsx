@@ -7,22 +7,30 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const DISMISS_STORAGE_KEY = 'homeRecommendationPromptDismissed';
 
+/** 기기 기준 오늘 날짜(YYYY-MM-DD). toISOString은 UTC라 한국 시간 오전 9시에 날짜가 바뀌어 쓰지 않습니다. */
+function getLocalDateKey(date = new Date()) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export default function RecommendationPromptBottomSheet() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const loadDismissedState = async () => {
-      const isDismissed = await AsyncStorage.getItem(DISMISS_STORAGE_KEY);
-      setIsVisible(isDismissed !== 'true');
+      // '오늘 그만 보기'를 누른 날에만 숨기고, 다음 날부터 다시 노출합니다.
+      const dismissedDate = await AsyncStorage.getItem(DISMISS_STORAGE_KEY);
+      setIsVisible(dismissedDate !== getLocalDateKey());
     };
 
     loadDismissedState().catch(() => setIsVisible(true));
   }, []);
 
-  const handleDismissForever = async () => {
+  const handleDismissToday = async () => {
     setIsVisible(false);
     try {
-      await AsyncStorage.setItem(DISMISS_STORAGE_KEY, 'true');
+      await AsyncStorage.setItem(DISMISS_STORAGE_KEY, getLocalDateKey());
     } catch {
       // 저장에 실패해도 현재 세션에서는 시트를 닫습니다.
     }
@@ -78,11 +86,11 @@ export default function RecommendationPromptBottomSheet() {
           <View className='h-[63px] flex-row py-[10px] justify-between px-6'>
             <Pressable
               hitSlop={8}
-              onPress={handleDismissForever}
+              onPress={handleDismissToday}
               accessibilityRole='button'
             >
               <Text className='text-gray-300 text-c2 font-n-bd'>
-                이제 그만 보기
+                오늘 그만 보기
               </Text>
             </Pressable>
             <Pressable

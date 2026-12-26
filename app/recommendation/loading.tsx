@@ -1,16 +1,20 @@
-import ArrowLeftIcon from '@/assets/icons/ic_arrow_left.svg';
-import HomeIcon from '@/assets/icons/ic_home.svg';
 import DefaultModal from '@/components/common/modals/DefaultModal';
 import Navigation from '@/components/layout/Navigation';
-import colors from '@/constants/color';
 import {
   createRecommendations,
   RecommendationSurveyPayload,
 } from '@/services/recommendation';
 import { useRecommendationResult } from '@/store/useRecommendationResult';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Text, View } from 'react-native';
+import {
+  Animated,
+  BackHandler,
+  Easing,
+  Platform,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
@@ -104,6 +108,16 @@ export default function RecommendationLoadingPage() {
     };
   }, []);
 
+  // 분석이 끝나기 전에는 화면을 벗어날 수 없습니다(설계서 D-1).
+  // 실패하면 에러 모달의 확인 버튼으로만 이전 화면으로 돌아갑니다.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => true,
+    );
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     if (hasStarted.current) return;
     hasStarted.current = true;
@@ -135,13 +149,8 @@ export default function RecommendationLoadingPage() {
 
   return (
     <SafeAreaView className='flex-1 bg-white' edges={['top', 'left', 'right']}>
-      <Navigation
-        title='맞춤 분석'
-        left={<ArrowLeftIcon width={18} height={18} fill={colors.gray[900]} />}
-        onLeftPress={() => router.back()}
-        right={<HomeIcon width={18} height={18} fill={colors.gray[900]} />}
-        onRightPress={() => router.replace('/(tabs)/home')}
-      />
+      <Stack.Screen options={{ gestureEnabled: false }} />
+      <Navigation title='맞춤 분석' />
       <View className='h-px bg-gray-100' />
 
       <View className='flex-1 items-center pt-[70px]'>
