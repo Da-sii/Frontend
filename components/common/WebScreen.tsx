@@ -45,6 +45,7 @@ export default function WebScreen({ path }: WebScreenProps) {
   const webviewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
   const [hasError, setHasError] = useState(false);
+  const [webviewKey, setWebviewKey] = useState(0);
 
   // 웹이 인식하는 이 웹뷰의 루트. 쿼리는 빼고 비교한다.
   const root = useMemo(() => new URL(path, WEB_ORIGIN).pathname, [path]);
@@ -122,11 +123,20 @@ export default function WebScreen({ path }: WebScreenProps) {
     }
   }, [replyAuth]);
 
+  // 메모리 부족 등으로 웹 프로세스가 종료되면 빈 화면이 남는다.
+  // Android 는 reload 로 살아나지 않으므로 웹뷰를 새로 만들어 처음 경로부터 다시 연다.
+  const restartWebview = useCallback(() => {
+    canGoBackRef.current = false;
+    setWebviewKey((key) => key + 1);
+  }, []);
+
   // 브리지가 없는 웹(배포 전)이나 일반 a 태그의 전체 이동에 대한 안전장치:
   // 다른 도메인은 웹뷰 안에서 열지 않는다.
   const onShouldStartLoadWithRequest = useCallback(
     (req: ShouldStartLoadRequest) => {
       const { url } = req;
+      // iOS 는 페이지 안 프레임(광고·분석 태그 등)도 물어본다. 막으면 Safari 가 열린다.
+      if (req.isTopFrame === false) return true;
       if (url.startsWith('about:') || url.startsWith('data:')) return true;
       let origin: string;
       try {
@@ -160,6 +170,7 @@ export default function WebScreen({ path }: WebScreenProps) {
   return (
     <SafeAreaView className='flex-1 bg-white' edges={['top']}>
       <WebView
+        key={webviewKey}
         ref={webviewRef}
         source={source}
         injectedJavaScriptBeforeContentLoaded={injected}
@@ -171,6 +182,8 @@ export default function WebScreen({ path }: WebScreenProps) {
         onHttpError={(e) => {
           if (e.nativeEvent.statusCode >= 500) setHasError(true);
         }}
+        onContentProcessDidTerminate={restartWebview}
+        onRenderProcessGone={restartWebview}
         startInLoadingState
         renderLoading={() => (
           <View
