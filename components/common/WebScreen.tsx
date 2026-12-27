@@ -187,7 +187,8 @@ export default function WebScreen({ path }: WebScreenProps) {
         allowsInlineMediaPlayback
         setSupportMultipleWindows={false}
         pullToRefreshEnabled
-        decelerationRate='normal'
+        // iOS 의 'normal' 과 같은 값. 문자열로 주면 Android 에서 앱이 종료된다.
+        decelerationRate={0.998}
       />
     </SafeAreaView>
   );
