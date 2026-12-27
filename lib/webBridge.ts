@@ -125,8 +125,16 @@ export function buildInjectedScript(root: string): string {
   return `
     (function () {
       window.__DASII_APP__ = ${context};
-      if (document.documentElement) {
+      function mark() {
+        if (!document.documentElement) return false;
         document.documentElement.setAttribute('data-dasii-app', '');
+        return true;
+      }
+      // Android 는 <html> 이 생기기 전에 실행될 수 있어, 그때는 생길 때까지 기다린다.
+      if (!mark()) {
+        new MutationObserver(function (_, observer) {
+          if (mark()) observer.disconnect();
+        }).observe(document, { childList: true });
       }
     })();
     true;
