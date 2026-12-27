@@ -6,6 +6,11 @@ import {
   trackAppOpened,
   trackScreenViewed,
 } from '@/lib/amplitude';
+import {
+  fetchAppConfig,
+  loadWebviewSwitch,
+  useIsWebviewSwitchReady,
+} from '@/lib/webviewSwitch';
 import { usePendingKakaoAuth } from '@/store/usePendingKakaoAuth';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PortalProvider } from '@gorhom/portal';
@@ -28,7 +33,7 @@ import {
   requestTrackingPermissionsAsync,
 } from 'expo-tracking-transparency';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import 'react-native-url-polyfill/auto';
@@ -52,6 +57,11 @@ async function initSentry() {
 
 function RootLayout() {
   const [isAmplitudeReady, setIsAmplitudeReady] = useState(false);
+  const isWebviewSwitchReady = useIsWebviewSwitchReady();
+
+  useEffect(() => {
+    void loadWebviewSwitch();
+  }, []);
 
   useEffect(() => {
     const bootstrapAmplitude = async () => {
@@ -158,23 +168,23 @@ function RootLayout() {
 
   // 루트가 렌더됨 + 폰트가 로드(or 에러) 되었을 때 스플래시 숨김
   useEffect(() => {
-    if (rootMounted && (loaded || error) && isAmplitudeReady) {
+    if (
+      rootMounted &&
+      (loaded || error) &&
+      isAmplitudeReady &&
+      isWebviewSwitchReady
+    ) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [rootMounted, loaded, error, isAmplitudeReady]);
+  }, [rootMounted, loaded, error, isAmplitudeReady, isWebviewSwitchReady]);
 
   // 앱 최소 버전 체크
   useEffect(() => {
     const checkAppVersion = async () => {
       try {
-        const response = await fetch(
-          'https://raw.githubusercontent.com/Da-sii/app-config/refs/heads/main/version.json',
-        );
-        const remoteConfig = await response.json();
-
+        // 웹뷰 원격 스위치도 이때 함께 반영된다
+        const platformConfig = await fetchAppConfig();
         const currentVersion = Constants.expoConfig?.version;
-        const platformConfig =
-          Platform.OS === 'ios' ? remoteConfig.ios : remoteConfig.android;
         const minimumVersion = platformConfig.minimumVersion;
 
         if (compareVersions(currentVersion || '', minimumVersion) < 0) {
@@ -187,6 +197,14 @@ function RootLayout() {
     };
 
     checkAppVersion();
+  }, []);
+
+  // 앱을 켜 둔 채 돌아온 사용자에게도 웹뷰 끄기가 적용되도록 다시 확인한다
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void fetchAppConfig().catch(() => {});
+    });
+    return () => sub.remove();
   }, []);
 
   // 앱 추적 허용/거부 요청
@@ -224,7 +242,7 @@ function RootLayout() {
       <GestureHandlerRootView onLayout={onLayoutRootView} style={{ flex: 1 }}>
         <PortalProvider>
           <BottomSheetModalProvider>
-            {(loaded || error) && isAmplitudeReady ? (
+            {(loaded || error) && isAmplitudeReady && isWebviewSwitchReady ? (
               <>
                 <Stack
                   initialRouteName='index'
